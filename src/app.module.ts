@@ -7,6 +7,8 @@ import { PositionsModule } from './positions/positions.module';
 import { MembersModule } from './members/members.module';
 import { AuthModule } from './auth/auth.module';
 import { EventsModule } from './events/events.module';
+import { AssignmentsModule } from './assignments/assignments.module';
+
 
 @Module({
   imports: [
@@ -21,6 +23,7 @@ import { EventsModule } from './events/events.module';
     EventsModule,
     MembersModule,
     AuthModule,
+    AssignmentsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

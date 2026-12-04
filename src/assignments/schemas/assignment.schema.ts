@@ -1,18 +1,14 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import {
-  HydratedDocument,
-  Schema as MongooseSchema,
-  Types,
-} from 'mongoose';
+import { HydratedDocument, Schema as MongooseSchema, Types } from 'mongoose';
 import { Member } from '../../members/schemas/member.schema';
 import { Event } from '../../events/schemas/event.schema';
 import { Position } from '../../positions/schemas/position.schema';
 
 export enum AssignmentStatus {
-  APPLIED = 'APPLIED', 
-  INVITED = 'INVITED', 
+  APPLIED = 'APPLIED',
+  INVITED = 'INVITED',
   ACCEPTED = 'ACCEPTED',
-  DECLINED = 'DECLINED', 
+  DECLINED = 'DECLINED',
   REJECTED = 'REJECTED',
   CANCELLED = 'CANCELLED',
   COMPLETED = 'COMPLETED',
@@ -67,6 +63,19 @@ export class Assignment {
 }
 
 export const AssignmentSchema = SchemaFactory.createForClass(Assignment);
+
+AssignmentSchema.pre('validate', function () {
+  if (
+    this.eventStartDate &&
+    this.eventEndDate &&
+    this.eventEndDate <= this.eventStartDate
+  ) {
+    this.invalidate(
+      'eventEndDate',
+      'Event end date must be later than start date',
+    );
+  }
+});
 
 // One assignment per volunteer per event
 AssignmentSchema.index({ event: 1, member: 1 }, { unique: true });

@@ -87,6 +87,16 @@ export class EventsService {
     return event;
   }
 
+  async findByIdForAssignment(id: string) {
+  const event = await this.eventModel.findById(id).exec();
+
+  if (!event) {
+    throw new NotFoundException('Event not found');
+  }
+
+  return event;
+}
+
   async changeStatus(id: string, status: EventStatus) {
     const event = await this.eventModel.findById(id).exec();
 
