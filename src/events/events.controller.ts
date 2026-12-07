@@ -13,6 +13,7 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { MemberRole } from '../members/schemas/member.schema';
+import { ParseObjectIdPipe } from '../common/parse-object-id.pipe';
 
 import { EventsService } from './events.service';
 import { CreateEventDto } from './dto/create-event.dto';
@@ -37,12 +38,18 @@ export class EventsController {
 
   @Get(':id')
   @Roles(MemberRole.COORDINATOR, MemberRole.VOLUNTEER)
-  findOne(@Param('id') id: string, @Req() req: AuthenticatedRequest) {
+  findOne(
+    @Param('id', ParseObjectIdPipe) id: string,
+    @Req() req: AuthenticatedRequest,
+  ) {
     return this.eventsService.findOne(id, req.user!.role);
   }
 
   @Patch(':id/status')
-  changeStatus(@Param('id') id: string, @Body() dto: UpdateEventStatusDto) {
+  changeStatus(
+    @Param('id', ParseObjectIdPipe) id: string,
+    @Body() dto: UpdateEventStatusDto,
+  ) {
     return this.eventsService.changeStatus(id, dto.status);
   }
 }

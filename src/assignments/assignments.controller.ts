@@ -15,6 +15,7 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { MemberRole } from '../members/schemas/member.schema';
+import { ParseObjectIdPipe } from '../common/parse-object-id.pipe';
 
 import { AssignmentsService } from './assignments.service';
 import { CreateAssignmentDto } from './dto/create-assignment.dto';
@@ -47,19 +48,21 @@ export class AssignmentsController {
 
   // Coordinators view all assignments belonging to an event.
   @Get('event/:eventId')
-  findEventAssignments(@Param('eventId') eventId: string) {
+  findEventAssignments(
+    @Param('eventId', ParseObjectIdPipe) eventId: string,
+  ) {
     return this.assignmentsService.findEventAssignments(eventId);
   }
 
   // Coordinators approve volunteer applications.
   @Patch(':id/approve')
-  approve(@Param('id') id: string) {
+  approve(@Param('id', ParseObjectIdPipe) id: string) {
     return this.assignmentsService.approve(id);
   }
 
   // Coordinators reject volunteer applications.
   @Patch(':id/reject')
-  reject(@Param('id') id: string) {
+  reject(@Param('id', ParseObjectIdPipe) id: string) {
     return this.assignmentsService.reject(id);
   }
 
@@ -67,7 +70,7 @@ export class AssignmentsController {
   @Patch(':id/cancel')
   @Roles(MemberRole.VOLUNTEER, MemberRole.COORDINATOR)
   cancel(
-    @Param('id') id: string,
+    @Param('id', ParseObjectIdPipe) id: string,
     @Body() dto: CancelAssignmentDto = {},
     @Req() req: AuthenticatedRequest,
   ) {
