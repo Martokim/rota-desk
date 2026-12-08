@@ -20,7 +20,7 @@ import { ParseObjectIdPipe } from '../common/parse-object-id.pipe';
 import { AssignmentsService } from './assignments.service';
 import { CreateAssignmentDto } from './dto/create-assignment.dto';
 import { CancelAssignmentDto } from './dto/cancel-assignment.dto';
-
+import { RecordAttendanceDto } from './dto/record-attendance.dto';
 @Controller('assignments')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(MemberRole.COORDINATOR)
@@ -64,6 +64,14 @@ export class AssignmentsController {
   @Patch(':id/reject')
   reject(@Param('id', ParseObjectIdPipe) id: string) {
     return this.assignmentsService.reject(id);
+  }
+  // Coordinators record attendance for volunteers after the event.
+  @Patch(':id/attendance')
+  recordAttendance(
+    @Param('id', ParseObjectIdPipe) id: string,
+    @Body() dto: RecordAttendanceDto,
+  ) {
+    return this.assignmentsService.recordAttendance(id, dto);
   }
 
   // Volunteers cancel their own assignments; coordinators can cancel any.

@@ -10,6 +10,8 @@ import { Model, Types } from 'mongoose';
 
 import { Assignment, AssignmentDocument } from './schemas/assignment.schema';
 import { CreateAssignmentDto } from './dto/create-assignment.dto';
+import { RecordAttendanceDto } from './dto/record-attendance.dto';
+
 
 import { MembersService } from '../members/members.service';
 import { EventsService } from '../events/events.service';
@@ -310,4 +312,48 @@ async cancel(
 
   return assignment.save();
 }
+
+async recordAttendance(
+  assignmentId: string,
+  dto: RecordAttendanceDto,
+) {
+  // 1. Retrieve the assignment
+  const assignment = await this.assignmentModel
+    .findById(assignmentId)
+    .exec();
+
+  if (!assignment) {
+    throw new NotFoundException('Assignment not found');
+  }
+
+  // 2. Only accepted assignments are eligible
+  if (assignment.status !== AssignmentStatus.ACCEPTED) {
+    throw new BadRequestException(
+      'Attendance can only be recorded for accepted assignments',
+    );
+  }
+
+  // 3. Retrieve the associated event
+  const event = await this.eventsService.findByIdForAssignment(
+    assignment.event.toString(),
+  );
+
+  // 4. Attendance can be recorded after the event ends
+  // or when the event has explicitly been marked COMPLETED
+  if (
+    event.endDate > new Date() &&
+    event.status !== EventStatus.COMPLETED
+  ) {
+    throw new BadRequestException(
+      'Attendance can only be recorded after the event has ended',
+    );
+  }
+
+  // 5. Save the attendance result and recording timestamp
+  assignment.attended = dto.attended;
+  assignment.attendanceRecordedAt = new Date();
+
+  return assignment.save();
+}
+
 }
